@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔬 Skin Disease Detection AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-content">
+                <div class="navbar-left">
+                    <h1 class="logo" id="navbarTitle">🔬 Skin Disease Detection</h1>
+                </div>
+                <div class="navbar-right">
+                    <select id="languageSelector" class="language-selector">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                        <option value="te">తెలుగు (Telugu)</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                        <option value="mr">मराठी (Marathi)</option>
+                    </select>
+                    <button id="darkModeToggle" class="dark-mode-btn">🌙</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-card">
+                <h2 id="uploadTitle">Upload Your Image</h2>
+                <p id="uploadSubtitle">Upload a skin disease image for AI analysis</p>
+
+                <!-- Upload Area -->
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📸</div>
+                    <p id="uploadPlaceholder">Drag & drop image here or click to select</p>
+                    <small id="uploadSupported">Supported: JPG, PNG, GIF</small>
+                </div>
+
+                <!-- Image Preview -->
+                <div class="image-preview" id="imagePreview" style="display: none;">
+                    <img id="previewImage" src="" alt="Preview">
+                </div>
+
+                <!-- Buttons -->
+                <div class="upload-buttons">
+                    <button id="uploadBtn" class="btn btn-primary" style="display: none;">
+                        <span id="uploadBtnText">🚀 Analyze Image</span>
+                        <span id="uploadLoader" class="loader" style="display: none;"></span>
+                    </button>
+                    <button id="clearImageBtn" class="btn btn-secondary" style="display: none;">
+                        <span id="clearBtnText">❌ Clear</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" style="display: none;">
+            <!-- Disease Card -->
+            <div class="results-card">
+                <div class="result-header">
+                    <h2 id="diseaseTitle">Disease Name</h2>
+                    <span class="result-badge" id="resultBadge">Severity</span>
+                </div>
+
+                <!-- Urgency Indicator -->
+                <div class="urgency-indicator" id="urgencyIndicator" style="display: none;">
+                    <div id="urgencyMessage" style="font-size: 18px; margin-bottom: 10px; font-weight: bold;"></div>
+                    <div id="urgencyDays" style="font-size: 14px;"></div>
+                </div>
+
+                <!-- Disease Info Grid -->
+                <div class="result-grid">
+                    <div class="result-item">
+                        <span class="item-label" id="label_severity">Severity</span>
+                        <span class="severity-badge" id="severityBadge">-</span>
+                    </div>
+
+                    <div class="result-item">
+                        <span class="item-label" id="label_risk">Risk Level</span>
+                        <span class="risk-badge" id="riskBadge">-</span>
+                    </div>
+                </div>
+
+                <!-- Top 3 Predictions -->
+                <div class="predictions-section">
+                    <h3 id="label_topPredictions">Top 3 Predictions</h3>
+                    <div class="predictions-container" id="predictionsContainer">
+                        <!-- Will be filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Explanation -->
+                <div class="explanation-section">
+                    <h3 id="label_explanation">Explanation</h3>
+                    <p id="explanationText">Loading explanation...</p>
+                </div>
+
+                <!-- Suggestions -->
+                <div class="suggestions-section">
+                    <h3 id="label_suggestions">💊 Medical Recommendations</h3>
+                    <div class="suggestions-grid">
+                        <!-- Home Care -->
+                        <div class="suggestion-item" id="homeCareItem" style="display: none;">
+                            <div class="suggestion-icon">🏠</div>
+                            <div class="suggestion-content">
+                                <strong id="label_homeCare">Home Care</strong>
+                                <p id="homeCareText"></p>
+                            </div>
+                        </div>
+
+                        <!-- Medication -->
+                        <div class="suggestion-item" id="medicationItem" style="display: none;">
+                            <div class="suggestion-icon">💊</div>
+                            <div class="suggestion-content">
+                                <strong id="label_medication">Medication</strong>
+                                <p id="medicationText"></p>
+                            </div>
+                        </div>
+
+                        <!-- Consultation -->
+                        <div class="suggestion-item" id="consultationItem" style="display: none;">
+                            <div class="suggestion-icon">👨‍⚕️</div>
+                            <div class="suggestion-content">
+                                <strong id="label_consultation">Consultation</strong>
+                                <p id="consultationText"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="downloadReportBtn" class="btn btn-primary">
+                        📥 <span id="label_downloadReport">Download Report</span>
+                    </button>
+                    <button id="newAnalysisBtn" class="btn btn-secondary">
+                        🔄 <span id="label_newAnalysis">New Analysis</span>
+                    </button>
+                </div>
+
+                <!-- Disclaimer -->
+                <div class="disclaimer">
+                    <p id="disclaimerText">⚠️ This AI is for informational purposes only. Always consult a licensed healthcare professional for proper diagnosis and treatment.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div class="history-section">
+            <h3 id="label_history">📜 Prediction History</h3>
+            <div class="history-container" id="historyContainer">
+                <p id="noPredictionsText">No predictions yet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="fileInput" style="display: none;" accept="image/*">
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "classes": [
+    "Acne",
+    "Carcinoma",
+    "Eczema",
+    "Keratosis",
+    "Milia",
+    "Rosacea"
+  ],
+  "image_size": [
+    224,
+    224
+  ],
+  "num_classes": 6,
+  "val_accuracy": 0.9324894547462463,
+  "val_loss": 0.2424977719783783,
+  "base_model": "EfficientNetB0",
+  "training_date": "2026-04-19T21:47:23.716132"
+}
