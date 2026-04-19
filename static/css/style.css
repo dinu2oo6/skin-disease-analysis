@@ -511,6 +511,50 @@ body {
     justify-content: center;
     margin: 30px 0;
     flex-wrap: wrap;
+    align-items: center;
+}
+
+.download-lang-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.download-lang-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-color);
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.download-lang-btns {
+    display: flex;
+    gap: 6px;
+}
+
+.lang-pill {
+    padding: 5px 14px;
+    border: 2px solid var(--primary-color);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--primary-color);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.lang-pill:hover {
+    background: var(--primary-color);
+    color: white;
+}
+
+.lang-pill.active {
+    background: var(--primary-color);
+    color: white;
 }
 
 /* ============================================================================

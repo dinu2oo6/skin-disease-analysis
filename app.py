@@ -13,6 +13,8 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.lib import colors
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from translation_loader import translation_loader
 import warnings
 warnings.filterwarnings('ignore')
@@ -104,6 +106,248 @@ DISEASE_DATABASE = {
         'consultation': 'Consult a dermatologist for proper diagnosis and a personalized treatment plan. A specialist can help identify your specific triggers and recommend effective treatments.'
     }
 }
+
+# ============================================================================
+# MULTILINGUAL TRANSLATIONS (Hindi & Telugu) - Accurate medical content
+# ============================================================================
+
+MEDICAL_TRANSLATIONS = {
+    'hi': {
+        'Acne': {
+            'disease_name': 'मुँहासे',
+            'description': 'मुँहासे एक सामान्य त्वचा रोग है जो बंद रोमछिद्रों, बैक्टीरिया या हार्मोनल परिवर्तनों के कारण होता है। यह आमतौर पर फुंसियों, ब्लैकहेड्स या व्हाइटहेड्स के रूप में प्रकट होता है। यह किशोरों और युवा वयस्कों में सबसे अधिक पाया जाता है।',
+            'home_care': 'त्वचा को हल्के क्लींजर से साफ रखें, चेहरे को छूने से बचें, नॉन-कॉमेडोजेनिक मॉइश्चराइजर का उपयोग करें, दैनिक सनस्क्रीन लगाएं, तनाव कम करें और तैलीय उत्पादों से बचें।',
+            'medication': 'बेंजोयल पेरोक्साइड (2.5%-10%) या सैलिसिलिक एसिड उपचार का उपयोग करें, रेटिनोइड्स पर विचार करें, अनुशंसित होने पर सामयिक एंटीबायोटिक्स लगाएं, और गंभीर होने पर मौखिक दवाओं के लिए डॉक्टर से परामर्श करें।',
+            'consultation': 'यदि घरेलू उपचार के बावजूद मुँहासे बने रहते हैं, गंभीर हैं, या जीवन की गुणवत्ता को प्रभावित करते हैं, तो त्वचा विशेषज्ञ से परामर्श करें। व्यावसायिक उपचार निशान को रोक सकता है।',
+        },
+        'Carcinoma': {
+            'disease_name': 'कार्सिनोमा (त्वचा कैंसर)',
+            'description': 'आपातकालीन स्थिति: कार्सिनोमा एक प्रकार का त्वचा कैंसर है। यह एक गंभीर स्थिति है जिसके लिए तुरंत पेशेवर चिकित्सा मूल्यांकन की आवश्यकता है। शीघ्र पहचान और उपचार अत्यंत महत्वपूर्ण है। देरी न करें - अभी तुरंत चिकित्सा सहायता लें।',
+            'home_care': 'उचित चिकित्सा मूल्यांकन तक सभी सूर्य के प्रकाश के संपर्क से बचें। उच्च एसपीएफ सनस्क्रीन और सुरक्षात्मक कपड़ों सहित सुरक्षात्मक उपाय करें। कोई भी स्व-उपचार न करें।',
+            'medication': 'पेशेवर चिकित्सा उपचार अनिवार्य है। उपचार में सर्जरी, विकिरण या अन्य हस्तक्षेप शामिल हो सकते हैं। तुरंत पेशेवर चिकित्सा देखभाल लें।',
+            'consultation': 'अत्यावश्यक: तुरंत एक ऑन्कोलॉजिस्ट या त्वचा विशेषज्ञ से परामर्श करें। यह एक गंभीर स्थिति है जिसके लिए आपातकालीन मूल्यांकन और उपचार की आवश्यकता है।',
+        },
+        'Eczema': {
+            'disease_name': 'एक्जिमा',
+            'description': 'एक्जिमा एक सूजन संबंधी त्वचा रोग है जिससे खुजली, लालिमा और सूजन होती है। यह एलर्जेन, तनाव या शुष्क त्वचा से उत्पन्न हो सकता है। इस पुरानी स्थिति के लिए उचित प्रबंधन और देखभाल की आवश्यकता है।',
+            'home_care': 'नियमित रूप से सुगंध-मुक्त उत्पादों से त्वचा को नम रखें, कठोर साबुन और गर्म पानी से बचें, हल्के क्लींजर का उपयोग करें, ट्रिगर्स को पहचानें और उनसे बचें, मुलायम कपड़े पहनें और पर्याप्त जलयोजन बनाए रखें।',
+            'medication': 'निर्धारित अनुसार सामयिक कॉर्टिकोस्टेरॉइड का उपयोग करें, इमोलिएंट लगाएं, खुजली के लिए एंटीहिस्टामाइन पर विचार करें, हाइड्रेटिंग क्रीम का उपयोग करें और डॉक्टर के निर्धारित उपचार योजना का पालन करें।',
+            'consultation': 'उचित उपचार और प्रबंधन योजना विकसित करने के लिए त्वचा विशेषज्ञ से परामर्श करें। इस पुरानी स्थिति को प्रभावी ढंग से नियंत्रित करने के लिए पेशेवर मार्गदर्शन महत्वपूर्ण है।',
+        },
+        'Keratosis': {
+            'disease_name': 'केराटोसिस',
+            'description': 'केराटोसिस एक सामान्य, सौम्य त्वचा वृद्धि है। हालांकि यह आमतौर पर हानिरहित है, उचित पहचान के लिए और किसी भी चिंता को दूर करने के लिए त्वचा विशेषज्ञ द्वारा इसकी निगरानी और मूल्यांकन किया जाना चाहिए।',
+            'home_care': 'SPF 30+ सनस्क्रीन का उपयोग करके त्वचा को सूर्य के प्रकाश से बचाएं, सुरक्षात्मक कपड़े पहनें, क्षेत्र को न खुजाएं और त्वचा को नमीयुक्त रखें।',
+            'medication': 'आमतौर पर कोई दवा नहीं चाहिए। डॉक्टर यूरिया-आधारित क्रीम या अन्य सामयिक उपचार की सिफारिश कर सकते हैं। परेशान करने वाली या चिंताजनक होने पर पेशेवर हटाने पर विचार किया जा सकता है।',
+            'consultation': 'यदि वृद्धि की उपस्थिति बदलती है, दर्दनाक हो जाती है, या यदि आप इसकी उपस्थिति के बारे में चिंतित हैं तो त्वचा विशेषज्ञ से परामर्श करें। पेशेवर मूल्यांकन उचित निदान सुनिश्चित करता है।',
+        },
+        'Milia': {
+            'disease_name': 'मिलिया',
+            'description': 'मिलिया फंसी हुई मृत त्वचा कोशिकाओं के कारण त्वचा पर छोटे, सफेद उभार होते हैं। ये आमतौर पर हानिरहित होते हैं और अक्सर अपने आप ही गायब हो जाते हैं। जब तक वे सौंदर्य की दृष्टि से चिंताजनक न हों, आमतौर पर कोई उपचार आवश्यक नहीं होता।',
+            'home_care': 'उत्कृष्ट स्वच्छता बनाए रखें, प्रभावित क्षेत्रों पर भारी क्रीम से बचें, हल्के मॉइश्चराइजर का उपयोग करें, धीरे से एक्सफोलिएट करें और उभारों को न छूएं।',
+            'medication': 'आमतौर पर कोई दवा नहीं चाहिए। यदि आवश्यक हो, तो एक त्वचा विशेषज्ञ उन्हें पेशेवर रूप से हटा सकते हैं। कुछ मामलों में रेटिनोइड क्रीम मदद कर सकती है।',
+            'consultation': 'यदि मिलिया अधिक, लगातार या सौंदर्य की दृष्टि से चिंताजनक हों, तो त्वचा विशेषज्ञ से परामर्श करें। यदि आवश्यक हो तो पेशेवर हटाना सुरक्षित और प्रभावी है।',
+        },
+        'Rosacea': {
+            'disease_name': 'रोसेशिया',
+            'description': 'रोसेशिया एक पुरानी त्वचा स्थिति है जो चेहरे पर लगातार लालिमा और दृश्यमान रक्त वाहिकाओं का कारण बनती है। यह अक्सर गर्मी, मसालेदार भोजन या तनाव से शुरू होती है। प्रबंधन ट्रिगर्स को पहचानने और उनसे बचने पर केंद्रित है।',
+            'home_care': 'गर्मी, मसालेदार भोजन और शराब जैसे व्यक्तिगत ट्रिगर्स को पहचानें और उनसे बचें। हल्के त्वचा देखभाल उत्पादों का उपयोग करें, सूर्य के प्रकाश से सुरक्षा करें, प्रभावी ढंग से तनाव को प्रबंधित करें और अत्यधिक तापमान से बचें।',
+            'medication': 'निर्धारित अनुसार सामयिक मेट्रोनिडाजोल या एजेलेइक एसिड का उपयोग करें, सल्फर-आधारित उत्पाद लगाएं, अनुशंसित होने पर निर्धारित एंटीबायोटिक्स का उपयोग करें, दैनिक सनस्क्रीन लगाएं।',
+            'consultation': 'उचित निदान और व्यक्तिगत उपचार योजना के लिए त्वचा विशेषज्ञ से परामर्श करें। एक विशेषज्ञ आपके विशिष्ट ट्रिगर्स को पहचानने और प्रभावी उपचार की सिफारिश करने में मदद कर सकता है।',
+        },
+    },
+    'te': {
+        'Acne': {
+            'disease_name': 'మొటిమలు',
+            'description': 'మొటిమలు అడ్డుపడిన రంధ్రాలు, బాక్టీరియా లేదా హార్మోన్ మార్పుల వల్ల కలిగే సాధారణ చర్మ సమస్య. ఇవి సాధారణంగా మొటిమలు, బ్లాక్‌హెడ్స్ లేదా వైట్‌హెడ్స్ రూపంలో కనిపిస్తాయి. యుక్తవయసు మరియు యువ వయోజనులలో అత్యంత సాధారణం.',
+            'home_care': 'సున్నితమైన క్లెన్జర్‌తో చర్మాన్ని శుభ్రంగా ఉంచండి, మీ ముఖాన్ని తాకడం మానుకోండి, నాన్-కోమెడోజెనిక్ మాయిశ్చరైజర్ ఉపయోగించండి, రోజూ సన్‌స్క్రీన్ వేసుకోండి, ఒత్తిడి తగ్గించుకోండి మరియు నూనె ఉత్పత్తులు మానుకోండి.',
+            'medication': 'బెంజోయల్ పెరాక్సైడ్ (2.5%-10%) లేదా సాలిసిలిక్ యాసిడ్ చికిత్స ఉపయోగించండి, రెటినాయిడ్‌లు పరిశీలించండి, సిఫార్సు చేయబడినప్పుడు టాపికల్ యాంటీబయోటిక్‌లు వేసుకోండి, తీవ్రంగా ఉంటే నోటి మందులకు డాక్టర్‌ను సంప్రదించండి.',
+            'consultation': 'ఇంటి చికిత్స తర్వాత కూడా మొటిమలు కొనసాగితే, తీవ్రంగా ఉంటే లేదా జీవన నాణ్యతను ప్రభావితం చేస్తే చర్మ వైద్యుని సంప్రదించండి. వృత్తిపర చికిత్స మచ్చలను నివారించగలదు.',
+        },
+        'Carcinoma': {
+            'disease_name': 'కార్సినోమా (చర్మ క్యాన్సర్)',
+            'description': 'అత్యవసర స్థితి: కార్సినోమా ఒక రకమైన చర్మ క్యాన్సర్. ఇది వెంటనే వృత్తిపర వైద్య అంచనా అవసరమయ్యే తీవ్రమైన స్థితి. ముందస్తు గుర్తింపు మరియు చికిత్స చాలా ముఖ్యమైనవి. ఆలస్యం చేయకండి - ఇప్పుడే వైద్య సహాయం తీసుకోండి.',
+            'home_care': 'సరైన వైద్య అంచనా వరకు అన్ని సూర్యరశ్మి బహిర్గతాన్ని నివారించండి. అధిక SPF సన్‌స్క్రీన్ మరియు రక్షిత దుస్తులతో రక్షణ చర్యలు తీసుకోండి. స్వయం చికిత్స చేసుకోవడం మానుకోండి.',
+            'medication': 'వృత్తిపర వైద్య చికిత్స తప్పనిసరిగా అవసరం. చికిత్సలో శస్త్రచికిత్స, రేడియేషన్ లేదా ఇతర జోక్యాలు ఉండవచ్చు. వెంటనే వృత్తిపర వైద్య సంరక్షణ పొందండి.',
+            'consultation': 'అత్యవసరం: వెంటనే ఒంకాలజిస్ట్ లేదా చర్మ వైద్యుని సంప్రదించండి. ఇది అత్యవసర అంచనా మరియు చికిత్స అవసరమయ్యే తీవ్రమైన స్థితి.',
+        },
+        'Eczema': {
+            'disease_name': 'ఎక్జిమా',
+            'description': 'ఎక్జిమా దురద, ఎరుపు మరియు వాపు కలిగించే వాపు చర్మ వ్యాధి. ఇది అలెర్జెన్లు, ఒత్తిడి లేదా పొడి చర్మం వల్ల ప్రేరేపించబడవచ్చు. ఈ దీర్ఘకాలిక వ్యాధికి సరైన నిర్వహణ మరియు సంరక్షణ అవసరం.',
+            'home_care': 'సుగంధం లేని ఉత్పత్తులతో చర్మాన్ని క్రమం తప్పకుండా తేమగా ఉంచండి, కఠినమైన సోపు మరియు వేడి నీటిని మానుకోండి, సున్నితమైన క్లెన్జర్లు ఉపయోగించండి, ట్రిగ్గర్లను గుర్తించి నివారించండి, మృదువైన దుస్తులు ధరించండి.',
+            'medication': 'నిర్దేశించిన విధంగా టాపికల్ కార్టికోస్టెరాయిడ్‌లు ఉపయోగించండి, ఎమోలియెంట్లు వేసుకోండి, దురదకు యాంటీహిస్టమైన్‌లు పరిశీలించండి, హైడ్రేటింగ్ క్రీమ్‌లు ఉపయోగించండి మరియు డాక్టర్ నిర్దేశించిన చికిత్స పద్ధతిని పాటించండి.',
+            'consultation': 'సరైన చికిత్స మరియు నిర్వహణ ప్రణాళికను రూపొందించడానికి చర్మ వైద్యుని సంప్రదించండి. ఈ దీర్ఘకాలిక వ్యాధిని సమర్థవంతంగా నియంత్రించడానికి వృత్తిపర మార్గదర్శకత్వం ముఖ్యమైనది.',
+        },
+        'Keratosis': {
+            'disease_name': 'కెరటోసిస్',
+            'description': 'కెరటోసిస్ ఒక సాధారణ, నిరపాయమైన చర్మ పెరుగుదల. సాధారణంగా హాని చేయదు, అయితే సరైన గుర్తింపు మరియు ఏదైనా సమస్యలను తోసిపుచ్చడానికి చర్మ వైద్యుడు పర్యవేక్షించాలి మరియు అంచనా వేయాలి.',
+            'home_care': 'SPF 30+ సన్‌స్క్రీన్ ఉపయోగించి చర్మాన్ని సూర్యరశ్మి నుండి రక్షించండి, రక్షిత దుస్తులు ధరించండి, ప్రాంతాన్ని తాకకండి మరియు చర్మాన్ని తేమగా ఉంచండి.',
+            'medication': 'సాధారణంగా ఏ మందూ అవసరం లేదు. డాక్టర్ యూరియా ఆధారిత క్రీమ్‌లు లేదా ఇతర టాపికల్ చికిత్సలు సూచించవచ్చు. ఇబ్బందిగా లేదా ఆందోళనకరంగా ఉంటే వృత్తిపర తొలగింపు పరిశీలించవచ్చు.',
+            'consultation': 'పెరుగుదల స్వరూపం మారినప్పుడు, నొప్పిగా మారినప్పుడు లేదా మీరు ఆందోళన పడినప్పుడు చర్మ వైద్యుని సంప్రదించండి. వృత్తిపర అంచనా సరైన రోగనిర్ధారణను నిర్ధారిస్తుంది.',
+        },
+        'Milia': {
+            'disease_name': 'మిలియా',
+            'description': 'మిలియా చర్మంలో చిక్కుకున్న మృత చర్మ కణాల వల్ల కలిగే చిన్న, తెల్లటి మొటిమలు. ఇవి సాధారణంగా హాని చేయవు మరియు తరచూ అవే మాయమవుతాయి. సౌందర్యపరంగా ఆందోళనకరంగా లేనంత వరకు సాధారణంగా చికిత్స అవసరం లేదు.',
+            'home_care': 'అద్భుతమైన పరిశుభ్రత పాటించండి, ప్రభావిత ప్రాంతాలలో భారమైన క్రీమ్‌లు మానుకోండి, తేలికపాటి మాయిశ్చరైజర్ ఉపయోగించండి, సున్నితంగా ఎక్స్‌ఫోలియేట్ చేయండి మరియు మొటిమలను తాకకండి.',
+            'medication': 'సాధారణంగా ఏ మందూ అవసరం లేదు. అవసరమైతే, చర్మ వైద్యుడు వృత్తిపరంగా తొలగించవచ్చు. కొన్ని సందర్భాలలో రెటినాయిడ్ క్రీమ్‌లు సహాయపడవచ్చు.',
+            'consultation': 'మిలియా అధికంగా, నిరంతరంగా లేదా సౌందర్యపరంగా ఆందోళనకరంగా ఉంటే చర్మ వైద్యుని సంప్రదించండి. అవసరమైతే వృత్తిపర తొలగింపు సురక్షితమైనది మరియు ప్రభావవంతమైనది.',
+        },
+        'Rosacea': {
+            'disease_name': 'రోసేషియా',
+            'description': 'రోసేషియా ముఖంపై నిరంతర ఎరుపు మరియు కనిపించే రక్తనాళాలు కలిగించే దీర్ఘకాలిక చర్మ వ్యాధి. ఇది తరచూ వేడి, మసాలా ఆహారం లేదా ఒత్తిడి వల్ల ప్రేరేపించబడుతుంది. నిర్వహణ ట్రిగ్గర్లను గుర్తించడం మరియు నివారించడంపై దృష్టి పెడుతుంది.',
+            'home_care': 'వేడి, మసాలా ఆహారం మరియు మద్యం వంటి వ్యక్తిగత ట్రిగ్గర్లను గుర్తించి నివారించండి. సున్నితమైన చర్మ సంరక్షణ ఉత్పత్తులు ఉపయోగించండి, సూర్యరశ్మి నుండి రక్షించుకోండి, ఒత్తిడిని సమర్థవంతంగా నిర్వహించండి మరియు అతి ఉష్ణోగ్రతలు మానుకోండి.',
+            'medication': 'నిర్దేశించిన విధంగా టాపికల్ మెట్రోనిడాజోల్ లేదా అజెలైక్ యాసిడ్ ఉపయోగించండి, సల్ఫర్ ఆధారిత ఉత్పత్తులు వేసుకోండి, సిఫార్సు చేయబడినప్పుడు నిర్దేశిత యాంటీబయోటిక్‌లు ఉపయోగించండి, రోజూ సన్‌స్క్రీన్ వేసుకోండి.',
+            'consultation': 'సరైన రోగనిర్ధారణ మరియు వ్యక్తిగతీకరించిన చికిత్స ప్రణాళిక కోసం చర్మ వైద్యుని సంప్రదించండి. నిపుణుడు మీ నిర్దిష్ట ట్రిగ్గర్లను గుర్తించడంలో మరియు ప్రభావవంతమైన చికిత్సలను సూచించడంలో సహాయపడగలరు.',
+        },
+    }
+}
+
+SEVERITY_TRANSLATIONS = {
+    'hi': {'Mild': 'सामान्य', 'Moderate': 'मध्यम', 'Severe': 'गंभीर', 'Critical': 'अत्यंत गंभीर'},
+    'te': {'Mild': 'మృదువైన', 'Moderate': 'మధ్యస్థ', 'Severe': 'తీవ్ర', 'Critical': 'అత్యంత తీవ్ర'},
+}
+
+RISK_TRANSLATIONS = {
+    'hi': {'Low': 'कम', 'Medium': 'मध्यम', 'High': 'उच्च', 'Critical': 'अत्यंत उच्च'},
+    'te': {'Low': 'తక్కువ', 'Medium': 'మధ్యస్థ', 'High': 'అధిక', 'Critical': 'అత్యంత అధిక'},
+}
+
+URGENCY_TRANSLATIONS = {
+    'hi': {
+        'red': 'गंभीर - तुरंत चिकित्सा देखभाल लें',
+        'orange': 'उच्च प्राथमिकता - 2-3 दिनों के भीतर',
+        'yellow': 'मुलाकात का समय निर्धारित करें - 1-2 सप्ताह के भीतर',
+        'green': 'कम जोखिम - नियमित जांच',
+    },
+    'te': {
+        'red': 'తీవ్రం - వెంటనే వైద్య సంరక్షణ తీసుకోండి',
+        'orange': 'అధిక ప్రాధాన్యత - 2-3 రోజుల లోపు',
+        'yellow': 'సందర్శన షెడ్యూల్ చేయండి - 1-2 వారాల లోపు',
+        'green': 'తక్కువ ప్రమాదం - సాధారణ తనిఖీ',
+    },
+}
+
+PDF_LABELS = {
+    'en': {
+        'title': 'Skin Disease Detection Report',
+        'report_date': 'Report Date',
+        'detected_disease': 'Detected Disease',
+        'confidence': 'Confidence',
+        'severity': 'Severity',
+        'risk_level': 'Risk Level',
+        'urgency': 'Urgency',
+        'medical_recommendation': 'Medical Recommendation',
+        'detailed_suggestions': 'Detailed Suggestions',
+        'home_care': 'Home Care',
+        'medication': 'Medication',
+        'consultation': 'Consultation',
+        'disclaimer': (
+            'DISCLAIMER: This AI analysis is for informational purposes only. '
+            'Always consult a licensed healthcare professional for proper diagnosis and treatment.'
+        ),
+    },
+    'hi': {
+        'title': 'त्वचा रोग पहचान रिपोर्ट',
+        'report_date': 'रिपोर्ट तारीख',
+        'detected_disease': 'पहचाना गया रोग',
+        'confidence': 'विश्वास',
+        'severity': 'गंभीरता',
+        'risk_level': 'जोखिम स्तर',
+        'urgency': 'तत्कालता',
+        'medical_recommendation': 'चिकित्सीय सलाह',
+        'detailed_suggestions': 'विस्तृत सुझाव',
+        'home_care': 'घरेलू देखभाल',
+        'medication': 'दवाई',
+        'consultation': 'परामर्श',
+        'disclaimer': (
+            'अस्वीकरण: यह AI विश्लेषण केवल सूचनात्मक उद्देश्यों के लिए है। '
+            'उचित निदान और उपचार के लिए हमेशा एक लाइसेंस प्राप्त स्वास्थ्य देखभाल पेशेवर से परामर्श करें।'
+        ),
+    },
+    'te': {
+        'title': 'చర్మ వ్యాధి గుర్తింపు నివేదిక',
+        'report_date': 'నివేదిక తేది',
+        'detected_disease': 'గుర్తించిన వ్యాధి',
+        'confidence': 'నమ్మకం',
+        'severity': 'తీవ్రత',
+        'risk_level': 'ప్రమాద స్థాయి',
+        'urgency': 'అత్యవసరం',
+        'medical_recommendation': 'వైద్య సిఫారసు',
+        'detailed_suggestions': 'వివరణాత్మక సూచనలు',
+        'home_care': 'ఇంటి సంరక్షణ',
+        'medication': 'ఔషధం',
+        'consultation': 'సంప్రదింపు',
+        'disclaimer': (
+            'నిరాకరణ: ఈ AI విశ్లేషణ కేవలం సమాచార ప్రయోజనాల కోసం మాత్రమే. '
+            'సరైన రోగనిర్ధారణ మరియు చికిత్స కోసం ఎల్లప్పుడూ లైసెన్స్ పొందిన ఆరోగ్య సంరక్షణ నిపుణులను సంప్రదించండి.'
+        ),
+    },
+}
+
+# Unicode font path for Hindi/Telugu PDF rendering
+UNICODE_FONT_PATH = '/System/Library/Fonts/Supplemental/Arial Unicode.ttf'
+_unicode_font_registered = False
+
+
+def ensure_unicode_font():
+    """Register Arial Unicode TTF for ReportLab non-Latin text rendering."""
+    global _unicode_font_registered
+    if _unicode_font_registered:
+        return True
+    if os.path.exists(UNICODE_FONT_PATH):
+        try:
+            pdfmetrics.registerFont(TTFont('UniFont', UNICODE_FONT_PATH))
+            pdfmetrics.registerFont(TTFont('UniFont-Bold', UNICODE_FONT_PATH))
+            pdfmetrics.registerFontFamily('UniFont', normal='UniFont', bold='UniFont-Bold')
+            _unicode_font_registered = True
+            return True
+        except Exception as e:
+            print(f"⚠️  Unicode font registration failed: {e}")
+    return False
+
+
+def translate_report_data(data, lang):
+    """Return a copy of prediction data translated to lang (hi or te)."""
+    if lang == 'en' or lang not in MEDICAL_TRANSLATIONS:
+        return data
+
+    translated = data.copy()
+    disease_key = data.get('disease', 'Acne')
+    trans = MEDICAL_TRANSLATIONS[lang].get(disease_key, {})
+
+    if trans:
+        translated['disease_name'] = trans.get('disease_name', disease_key)
+        description = trans.get('description', data.get('recommendation', ''))
+        home_care = trans.get('home_care', '')
+        medication = trans.get('medication', '')
+        consultation = trans.get('consultation', '')
+        translated['recommendation'] = (
+            f"{description}\n\n"
+            f"{PDF_LABELS[lang]['home_care']}: {home_care}\n\n"
+            f"{PDF_LABELS[lang]['medication']}: {medication}\n\n"
+            f"{PDF_LABELS[lang]['consultation']}: {consultation}"
+        )
+        translated['suggestions'] = {
+            'home_care': home_care,
+            'medication': medication,
+            'consultation': consultation,
+        }
+
+    sev = data.get('severity', '')
+    if sev in SEVERITY_TRANSLATIONS.get(lang, {}):
+        translated['severity'] = SEVERITY_TRANSLATIONS[lang][sev]
+
+    risk = data.get('risk_level', '')
+    if risk in RISK_TRANSLATIONS.get(lang, {}):
+        translated['risk_level'] = RISK_TRANSLATIONS[lang][risk]
+
+    urgency_color = data.get('urgency_color', 'green')
+    urgency_map = URGENCY_TRANSLATIONS.get(lang, {})
+    if urgency_color in urgency_map:
+        translated['urgency_level'] = urgency_map[urgency_color]
+
+    return translated
+
 
 # ============================================================================
 # UTILITY FUNCTIONS
@@ -473,111 +717,154 @@ def predict():
         return jsonify({'error': str(e)}), 500
 
 def clean_text(text):
-    """Strip emoji and XML-unsafe characters for ReportLab"""
+    """Strip emoji and XML-unsafe characters for ReportLab (Latin fonts)."""
     import re
     if not text:
         return ''
-    # Remove emoji (characters outside Basic Multilingual Plane)
     text = re.sub(r'[^\u0000-\uFFFF]', '', text)
-    # Remove remaining emoji-like symbols that break XML
     text = re.sub(r'[\U00010000-\U0010FFFF]', '', text)
-    # Escape XML special chars (except tags we intentionally use)
     text = text.replace('&', '&amp;').replace('<b>', '\x00B\x00').replace('</b>', '\x00/B\x00')
     text = text.replace('<', '&lt;').replace('>', '&gt;')
     text = text.replace('\x00B\x00', '<b>').replace('\x00/B\x00', '</b>')
     return text.strip()
 
+
+def clean_text_unicode(text):
+    """Strip only supplementary-plane emoji; preserve BMP Unicode (Hindi/Telugu)."""
+    import re
+    if not text:
+        return ''
+    text = re.sub(r'[\U00010000-\U0010FFFF]', '', text)
+    text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+    return text.strip()
+
 @app.route('/api/generate-report', methods=['POST'])
 def generate_report():
-    """Generate PDF report"""
+    """Generate PDF report in the selected download language (en / hi / te)."""
     try:
         data = request.json
-        language = data.get('language', 'en')
-        print(f"Generating PDF report in {language}...")
+        download_lang = data.get('download_language', data.get('language', 'en'))
+        # Restrict to supported download languages
+        if download_lang not in ('en', 'hi', 'te'):
+            download_lang = 'en'
+
+        print(f"Generating PDF report in language: {download_lang}...")
+
+        # Translate report data to the download language
+        report_data = translate_report_data(data, download_lang)
+        labels = PDF_LABELS[download_lang]
+
+        # Register Unicode font for non-Latin scripts
+        use_unicode_font = download_lang != 'en' and ensure_unicode_font()
+        base_font = 'UniFont' if use_unicode_font else 'Helvetica'
+        bold_font = 'UniFont-Bold' if use_unicode_font else 'Helvetica-Bold'
+        cleaner = clean_text_unicode if use_unicode_font else clean_text
 
         pdf_buffer = io.BytesIO()
         doc = SimpleDocTemplate(pdf_buffer, pagesize=letter,
                                 rightMargin=inch, leftMargin=inch,
                                 topMargin=inch, bottomMargin=inch)
-        elements = []
         styles = getSampleStyleSheet()
+        elements = []
 
         title_style = ParagraphStyle(
             'CustomTitle', parent=styles['Heading1'],
-            fontSize=22, textColor=colors.HexColor('#0066cc'),
+            fontName=bold_font, fontSize=20,
+            textColor=colors.HexColor('#0066cc'),
             spaceAfter=20, alignment=1
         )
+        heading2_style = ParagraphStyle(
+            'Heading2Custom', parent=styles['Heading2'],
+            fontName=bold_font, fontSize=14,
+            textColor=colors.HexColor('#003366'), spaceAfter=6
+        )
+        heading3_style = ParagraphStyle(
+            'Heading3Custom', parent=styles['Heading3'],
+            fontName=bold_font, fontSize=12,
+            textColor=colors.HexColor('#004080'), spaceAfter=4
+        )
+        normal_style = ParagraphStyle(
+            'NormalCustom', parent=styles['Normal'],
+            fontName=base_font, fontSize=10, leading=14
+        )
+        disclaimer_style = ParagraphStyle(
+            'Disclaimer', parent=styles['Normal'],
+            fontName=base_font, fontSize=9,
+            textColor=colors.HexColor('#cc0000')
+        )
 
-        # Title (no emoji)
-        elements.append(Paragraph("Skin Disease Detection Report", title_style))
-        elements.append(Spacer(1, 0.2*inch))
-
-        # Divider line via a colored paragraph
+        # Title
+        elements.append(Paragraph(cleaner(labels['title']), title_style))
+        elements.append(Spacer(1, 0.2 * inch))
         elements.append(Paragraph("<hr/>", styles['Normal']))
-        elements.append(Spacer(1, 0.1*inch))
+        elements.append(Spacer(1, 0.1 * inch))
 
-        # Report metadata
-        elements.append(Paragraph(f"<b>Report Date:</b> {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", styles['Normal']))
-        elements.append(Spacer(1, 0.15*inch))
+        # Report date
+        elements.append(Paragraph(
+            f"{cleaner(labels['report_date'])}: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            normal_style
+        ))
+        elements.append(Spacer(1, 0.15 * inch))
 
         # Disease info
-        disease_name = clean_text(data.get('disease_name', data.get('disease', 'N/A')))
-        confidence = data.get('confidence', 0) * 100
-        severity = clean_text(str(data.get('severity', 'N/A')))
-        risk_level = clean_text(str(data.get('risk_level', 'N/A')))
-        urgency = clean_text(str(data.get('urgency_level', 'N/A')))
+        disease_name = cleaner(report_data.get('disease_name', report_data.get('disease', 'N/A')))
+        confidence = report_data.get('confidence', 0) * 100
+        severity = cleaner(str(report_data.get('severity', 'N/A')))
+        risk_level = cleaner(str(report_data.get('risk_level', 'N/A')))
+        urgency = cleaner(str(report_data.get('urgency_level', 'N/A')))
 
-        elements.append(Paragraph(f"<b>Detected Disease:</b> {disease_name}", styles['Heading2']))
-        elements.append(Paragraph(f"<b>Confidence:</b> {confidence:.2f}%", styles['Normal']))
-        elements.append(Paragraph(f"<b>Severity:</b> {severity}", styles['Normal']))
-        elements.append(Paragraph(f"<b>Risk Level:</b> {risk_level}", styles['Normal']))
-        elements.append(Paragraph(f"<b>Urgency:</b> {urgency}", styles['Normal']))
-        elements.append(Spacer(1, 0.2*inch))
+        elements.append(Paragraph(
+            f"{cleaner(labels['detected_disease'])}: {disease_name}", heading2_style
+        ))
+        elements.append(Paragraph(
+            f"{cleaner(labels['confidence'])}: {confidence:.2f}%", normal_style
+        ))
+        elements.append(Paragraph(
+            f"{cleaner(labels['severity'])}: {severity}", normal_style
+        ))
+        elements.append(Paragraph(
+            f"{cleaner(labels['risk_level'])}: {risk_level}", normal_style
+        ))
+        elements.append(Paragraph(
+            f"{cleaner(labels['urgency'])}: {urgency}", normal_style
+        ))
+        elements.append(Spacer(1, 0.2 * inch))
 
-        # Recommendation
-        elements.append(Paragraph("<b>Medical Recommendation:</b>", styles['Heading3']))
-        rec_raw = data.get('recommendation', 'N/A')
+        # Medical recommendation
+        elements.append(Paragraph(cleaner(labels['medical_recommendation']), heading3_style))
+        rec_raw = report_data.get('recommendation', 'N/A')
         for line in rec_raw.split('\n'):
-            line = clean_text(line)
+            line = cleaner(line)
             if line:
-                elements.append(Paragraph(line, styles['Normal']))
-        elements.append(Spacer(1, 0.15*inch))
+                elements.append(Paragraph(line, normal_style))
+        elements.append(Spacer(1, 0.15 * inch))
 
-        # Suggestions
-        suggestions = data.get('suggestions', {})
-        elements.append(Paragraph("<b>Detailed Suggestions:</b>", styles['Heading3']))
-        if suggestions.get('home_care'):
-            elements.append(Paragraph(f"<b>Home Care:</b> {clean_text(suggestions['home_care'])}", styles['Normal']))
-            elements.append(Spacer(1, 0.05*inch))
-        if suggestions.get('medication'):
-            elements.append(Paragraph(f"<b>Medication:</b> {clean_text(suggestions['medication'])}", styles['Normal']))
-            elements.append(Spacer(1, 0.05*inch))
-        if suggestions.get('consultation'):
-            elements.append(Paragraph(f"<b>Consultation:</b> {clean_text(suggestions['consultation'])}", styles['Normal']))
-        elements.append(Spacer(1, 0.2*inch))
+        # Detailed suggestions
+        suggestions = report_data.get('suggestions', {})
+        elements.append(Paragraph(cleaner(labels['detailed_suggestions']), heading3_style))
+        for key in ('home_care', 'medication', 'consultation'):
+            val = suggestions.get(key)
+            if val:
+                label_text = cleaner(labels[key])
+                val_text = cleaner(val)
+                elements.append(Paragraph(f"{label_text}: {val_text}", normal_style))
+                elements.append(Spacer(1, 0.05 * inch))
+        elements.append(Spacer(1, 0.15 * inch))
 
         # Disclaimer
-        disclaimer_style = ParagraphStyle('Disclaimer', parent=styles['Normal'],
-                                          textColor=colors.HexColor('#cc0000'), fontSize=9)
-        elements.append(Paragraph(
-            "DISCLAIMER: This AI analysis is for informational purposes only. "
-            "Always consult a licensed healthcare professional for proper diagnosis and treatment.",
-            disclaimer_style
-        ))
+        elements.append(Paragraph(cleaner(labels['disclaimer']), disclaimer_style))
 
         doc.build(elements)
         pdf_buffer.seek(0)
-        
-        # Encode to base64
+
         pdf_base64 = base64.b64encode(pdf_buffer.getvalue()).decode('utf-8')
-        
-        print("✓ PDF report generated successfully\n")
-        
-        return jsonify({
-            'pdf': pdf_base64,
-            'filename': f"skin_disease_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-        })
-    
+        lang_suffix = {'en': 'english', 'hi': 'hindi', 'te': 'telugu'}.get(download_lang, download_lang)
+        filename = f"skin_disease_report_{lang_suffix}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
+
+        print(f"✓ PDF report generated successfully ({download_lang})\n")
+
+        return jsonify({'pdf': pdf_base64, 'filename': filename})
+
     except Exception as e:
         print(f"❌ Error generating report: {e}")
         import traceback

@@ -5,6 +5,7 @@
 let currentResult = null;
 let predictionHistory = [];
 let currentLanguage = 'en';
+let downloadLanguage = 'en';
 let TRANSLATIONS = {};
 
 // ============================================================================
@@ -333,6 +334,18 @@ function updateTopPredictions(predictions) {
 }
 
 // ============================================================================
+// DOWNLOAD LANGUAGE SELECTION
+// ============================================================================
+
+function setDownloadLang(lang, btn) {
+    downloadLanguage = lang;
+    const btns = document.querySelectorAll('#downloadLangBtns .lang-pill');
+    btns.forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    console.log('Download language set to:', lang);
+}
+
+// ============================================================================
 // PDF DOWNLOAD
 // ============================================================================
 
@@ -342,7 +355,11 @@ async function downloadReport() {
         return;
     }
 
-    console.log("📄 Generating PDF...");
+    console.log(`📄 Generating PDF in ${downloadLanguage}...`);
+
+    const btn = document.getElementById('downloadReportBtn');
+    const origText = btn ? btn.innerHTML : '';
+    if (btn) btn.innerHTML = '⏳ Generating...';
 
     try {
         const response = await fetch('/api/generate-report', {
@@ -352,7 +369,8 @@ async function downloadReport() {
             },
             body: JSON.stringify({
                 ...currentResult,
-                language: currentLanguage
+                language: currentLanguage,
+                download_language: downloadLanguage
             })
         });
 
@@ -385,6 +403,8 @@ async function downloadReport() {
     } catch (error) {
         console.error('❌ Error:', error);
         alert('Error: ' + error.message);
+    } finally {
+        if (btn) btn.innerHTML = origText;
     }
 }
 

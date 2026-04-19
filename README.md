@@ -1,6 +1,6 @@
 # Skin Disease Detection AI
 
-An AI-powered web application that detects skin diseases from images using Deep Learning (Transfer Learning with EfficientNetB0). Supports multi-language output in English, Hindi, Telugu, Tamil, and Marathi, with PDF report generation.
+An AI-powered web application that detects skin diseases from images using Deep Learning (Transfer Learning with EfficientNetB0). Supports multi-language output in English, Hindi, Telugu, Tamil, and Marathi, with downloadable PDF reports in English, Hindi, and Telugu.
 
 ---
 
@@ -13,9 +13,10 @@ An AI-powered web application that detects skin diseases from images using Deep 
 5. [Training Pipeline](#training-pipeline)
 6. [Inference Pipeline](#inference-pipeline)
 7. [Translation System](#translation-system)
-8. [Evaluation Results](#evaluation-results)
-9. [Requirements](#requirements)
-10. [Commands to Run](#commands-to-run)
+8. [Multilingual PDF Download](#multilingual-pdf-download)
+9. [Evaluation Results](#evaluation-results)
+10. [Requirements](#requirements)
+11. [Commands to Run](#commands-to-run)
 
 ---
 
@@ -270,7 +271,7 @@ PDF Report Generation (ReportLab)
 
 ## Translation System
 
-The app supports 5 languages. All medical content is stored in `translations.csv` and served via `translation_loader.py`.
+The app supports 5 languages for the UI. All UI labels are served via `/api/translations`.
 
 | Language | Code |
 |---|---|
@@ -281,9 +282,42 @@ The app supports 5 languages. All medical content is stored in `translations.csv
 | Marathi | mr |
 
 **How it works:**
-- Medical content (descriptions, home care, medication, consultation) is written in English as the base
-- On prediction, if the user selects a non-English language, `TranslationLoader.translate_response()` looks up every field in `translations.csv` and returns a fully translated JSON response
+- Medical content (descriptions, home care, medication, consultation) is authored in English as the base in `app.py`
+- For Hindi and Telugu, accurate hardcoded translations are maintained directly in `app.py` inside `MEDICAL_TRANSLATIONS` — covering all 6 disease classes with full descriptions, home care, medication, and consultation text
 - The frontend UI labels are served separately via `/api/translations`
+
+---
+
+## Multilingual PDF Download
+
+Users can download the diagnosis report as a PDF in any of 3 languages, independent of the UI language selected.
+
+### Supported Download Languages
+
+| Language | Script | Font Used |
+|---|---|---|
+| English | Latin | Helvetica (built-in) |
+| Hindi (हिंदी) | Devanagari | Arial Unicode (system font) |
+| Telugu (తెలుగు) | Telugu | Arial Unicode (system font) |
+
+### How to Use
+
+After an image is analyzed, three pill buttons appear above the **Download Report** button:
+
+```
+Download in: [ English ]  [ हिंदी ]  [ తెలుగు ]
+```
+
+1. Click the language pill for your desired download language
+2. Click **Download Report**
+3. A PDF is generated with all content — title, labels, disease name, severity, urgency, medical recommendations, and disclaimer — fully in the selected language
+
+### Technical Details
+
+- **Font**: `Arial Unicode.ttf` (ships with macOS at `/System/Library/Fonts/Supplemental/`) is registered with ReportLab to render Devanagari and Telugu scripts correctly in PDFs
+- **Translations**: Medical content for Hindi and Telugu is sourced from `MEDICAL_TRANSLATIONS` in `app.py` — accurate, professionally written translations for all 6 diseases
+- **Labels**: PDF section headers (e.g. "Detected Disease", "Medical Recommendation", "Disclaimer") are also translated into Hindi/Telugu via `PDF_LABELS` in `app.py`
+- **Filename**: Downloaded files are named `skin_disease_report_hindi_YYYYMMDD_HHMMSS.pdf` or `skin_disease_report_telugu_...` for easy identification
 
 ---
 
@@ -384,7 +418,8 @@ http://127.0.0.1:5001
 3. Upload a skin disease image (JPG / PNG / GIF)
 4. Click **Analyze Image**
 5. View the predicted disease, confidence score, severity, and medical recommendations
-6. Click **Download Report** to get a PDF report
+6. Select a download language — **English**, **हिंदी**, or **తెలుగు** — using the pill buttons
+7. Click **Download Report** to get a fully translated PDF report
 
 ---
 

@@ -138,6 +138,14 @@
 
                 <!-- Action Buttons -->
                 <div class="action-buttons">
+                    <div class="download-lang-group">
+                        <span class="download-lang-label" id="label_downloadIn">Download in:</span>
+                        <div class="download-lang-btns" id="downloadLangBtns">
+                            <button class="lang-pill active" data-lang="en" onclick="setDownloadLang('en', this)">English</button>
+                            <button class="lang-pill" data-lang="hi" onclick="setDownloadLang('hi', this)">हिंदी</button>
+                            <button class="lang-pill" data-lang="te" onclick="setDownloadLang('te', this)">తెలుగు</button>
+                        </div>
+                    </div>
                     <button id="downloadReportBtn" class="btn btn-primary">
                         📥 <span id="label_downloadReport">Download Report</span>
                     </button>
