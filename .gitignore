@@ -9,8 +9,8 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Dataset (too large for GitHub - add manually or use Git LFS)
-dataset/
+# Virtual environments only
+
 
 # Temp files
 temp_image.jpg
